@@ -1,14 +1,16 @@
-import { useState } from 'react';
+import { useImage } from 'expo-image';
+import { useEffect, useState } from 'react';
 import {
+    GestureResponderEvent,
     Image,
-    ImageSourcePropType,
-    LayoutChangeEvent,
     StyleProp,
     StyleSheet,
     View,
-    ViewStyle,
+    ViewStyle
 } from 'react-native';
-import { Surface, Text } from 'react-native-paper';
+import { Avatar, Surface, TouchableRipple } from 'react-native-paper';
+import { useFileManager } from '../hooks/useFileManager';
+import { EventProps } from '../types/CommonTypes';
 
 export type HeatMapCoordinates = {
 	x: number;
@@ -16,82 +18,112 @@ export type HeatMapCoordinates = {
 };
 
 type HeatMapProps = {
-	image: ImageSourcePropType;
-	onCoordinateChange?: (coordinates: HeatMapCoordinates) => void;
+	image: string;
+	onCoordinateChange: (event: EventProps[]) => void;
 	style?: StyleProp<ViewStyle>;
+    pressCoordinates: HeatMapCoordinates;
+    onPress: EventProps[];
 };
 
-export default function HeatMap({ image, onCoordinateChange, style }: HeatMapProps): React.JSX.Element {
+const fileManager = useFileManager();
+
+export default function HeatMap({ image, onCoordinateChange, style, pressCoordinates, onPress }: HeatMapProps): React.JSX.Element {
 	const [imageSize, setImageSize] = useState({ width: 0, height: 0 });
-	const [coordinates, setCoordinates] = useState<HeatMapCoordinates | null>(null);
+	const [coordinates, setCoordinates] = useState<HeatMapCoordinates>(pressCoordinates);
+    const [markerVisible, setMarkerVisible] = useState(false);
 
-	const handleLayout = (event: LayoutChangeEvent) => {
-		const { width, height } = event.nativeEvent.layout;
-		setImageSize({ width, height });
-	};
+    const imageSource = fileManager.findAssetPath(image);
+    const imageInfo = useImage(imageSource);
+    
+    useEffect(():void => {
+        if(imageInfo)
+        {
+            setImageSize({width: (imageInfo.width*imageInfo.scale), height: (imageInfo.height*imageInfo.scale)});
+        }
+    },[imageInfo]);
 
-	const handleTouch = (event: { nativeEvent: { locationX: number; locationY: number } }) => {
+	const handleTouch = (event: GestureResponderEvent) => {
+        
+        const {locationX, locationY} = event.nativeEvent;
 		if (imageSize.width === 0 || imageSize.height === 0) return;
 
 		const nextCoordinates = {
-			x: Math.max(0, Math.min(event.nativeEvent.locationX, imageSize.width)) / imageSize.width,
-			y: Math.max(0, Math.min(event.nativeEvent.locationY, imageSize.height)) / imageSize.height,
+            x: locationX,
+            y: locationY
 		};
 
 		setCoordinates(nextCoordinates);
-		onCoordinateChange?.(nextCoordinates);
+        setMarkerVisible(true);
+		onCoordinateChange(setEventProps(onPress));
+        setTimeout(() => setMarkerVisible(false), 500); // Hide the marker after 2 seconds
 	};
 
+    const handlePressIn = (event: GestureResponderEvent) => {
+        const {locationX, locationY} = event.nativeEvent;
+        if (imageSize.width === 0 || imageSize.height === 0) return;
+        const nextCoordinates = {
+            x: locationX,
+            y: locationY
+		};
+
+		setCoordinates(nextCoordinates);
+        setMarkerVisible(true);
+    };
+
+    const setEventProps = (events: EventProps[]): EventProps[] => {
+        const newProps: EventProps[] = events.map((event) => (
+            event.eventType == "UpdateField" && event.field.includes('X')? { ...event, newValue: coordinates.x}:
+            (event.eventType == "UpdateField" && event.field.includes('Y')) ? {...event, newValue: coordinates.y} : event
+                
+        ));
+        return newProps;
+    };
+
+    const showMarker = (x:number, y:number) => {
+
+        return (
+            <Surface style={ { left: x - 25, top: y - 25}} >
+                <Avatar.Icon size={48} icon="map-marker" style={{position: 'absolute',width: 48}}/>
+            </Surface>
+        )
+    };
+    
+
+    
+
 	return (
-		<Surface style={[styles.container, style]}>
-			<Surface
-				onLayout={handleLayout}
-				onStartShouldSetResponder={() => true}
-				onResponderMove={handleTouch}
-				onResponderRelease={handleTouch}
-				style={styles.imageFrame}
+		<Surface style={[styles.container, style, { height: imageSize.height, width: imageSize.width }]}>
+            <Image source={{ uri: imageSource }} resizeMode="stretch" style={[StyleSheet.absoluteFill]} />
+                {markerVisible && (
+                    showMarker(coordinates.x, coordinates.y)
+                )}
+			<TouchableRipple
+                onPressIn={handlePressIn}
+				onPressOut={handleTouch}
+				style={{ height: imageSize.height, width: imageSize.width, ...styles.imageFrame }}
+                rippleColor="rgba(0, 0, 0, .32)"
 			>
-				<Image source={image} resizeMode="stretch" style={StyleSheet.absoluteFill} />
-				{coordinates && (
-					<View
-						pointerEvents="none"
-						style={[
-							styles.marker,
-							{ left: `${coordinates.x * 100}%`, top: `${coordinates.y * 100}%` },
-						]}
-					/>
-				)}
-			</Surface>
-			{coordinates && (
-				<Text accessibilityLiveRegion="polite" style={styles.coordinates} variant="labelMedium">
-					x: {coordinates.x.toFixed(3)}  y: {coordinates.y.toFixed(3)}
-				</Text>
-			)}
+				<View></View>
+			</TouchableRipple>
+            
+            {/* <Text accessibilityLiveRegion="polite" style={styles.coordinates} variant="labelMedium">
+                x: {String(coordinates.x.toFixed(3))}  y: {String(coordinates.y.toFixed(3))} height: {String(imageSize.height)} width: {String(imageSize.width)}    
+            </Text> */}
+			
 		</Surface>
 	);
 }
 
 const styles = StyleSheet.create({
 	container: {
+        position: 'relative',
 		borderRadius: 4,
-		height: 240,
 		overflow: 'hidden',
 		width: '100%',
 	},
 	imageFrame: {
-		flex: 1,
+        position: 'absolute',
 		overflow: 'hidden',
-	},
-	marker: {
-		backgroundColor: '#ff3b30',
-		borderColor: '#ffffff',
-		borderRadius: 8,
-		borderWidth: 2,
-		height: 16,
-		marginLeft: -8,
-		marginTop: -8,
-		position: 'absolute',
-		width: 16,
 	},
 	coordinates: {
 		paddingHorizontal: 8,

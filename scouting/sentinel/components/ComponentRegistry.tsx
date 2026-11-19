@@ -1,5 +1,4 @@
 import React from 'react';
-import { ImageSourcePropType } from 'react-native';
 import { Button, Card, RadioButton, Surface, Text, TextInput } from 'react-native-paper';
 import { MatchScout } from '../contexts/MatchScoutContext';
 import { EventProps } from '../types/CommonTypes';
@@ -108,11 +107,13 @@ export const incrementer = ({style, initialValue, context, onPress, label}: {sty
     />
 );
 
-export const heatmap = ({style, imageSource, onPress, context}: {style?: {}, imageSource: ImageSourcePropType, onPress: EventProps[], context: MatchScout}) => (
+export const heatmap = ({style, imageSource, onPress, context, xField, yField}: {style?: {}, imageSource: string, onPress: EventProps[], context: MatchScout, xField: string, yField: string}) => (
     <HeatMap
         style={{...style}}
-        imageSource={imageSource}
-        //handleEvent={() => context.handleEvent(onPress)}
+        image={imageSource}
+        onCoordinateChange={context.handleEvent}
+        pressCoordinates={{x: context.robotState[xField as keyof typeof context.robotState], y: context.robotState[yField as keyof typeof context.robotState]}}
+        onPress={onPress}
     />
 );
 
