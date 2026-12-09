@@ -1,16 +1,34 @@
-import { useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { IconButton, Surface, TextInput } from 'react-native-paper';
+import { EventProps } from '../types/CommonTypes';
 
 type IncrementerProps = {
 	initialValue?: number;
 	style?: {};
-    handleEvent: () => void;
+    handleEvent: (event: EventProps[]) => void;
+    eventProps: EventProps[]
     label?: string;
+    field: string;
 };
 
-export default function Incrementer({ initialValue = 0, style, handleEvent, label }: IncrementerProps): React.JSX.Element {
-	const [count, setCount] = useState(initialValue);
+export default function Incrementer({ initialValue, style, handleEvent, label, eventProps, field }: IncrementerProps): React.JSX.Element {
+
+	const incrementEvent: EventProps = {eventType: "IncrementField", field: field, logCurrentRobotState: false}
+	const decrementEvent: EventProps = {eventType: "DecrementField", field: field, logCurrentRobotState: false}
+
+    const handlePress = (direction: string) => {
+
+		if (direction == "subtract") {
+			const totalEvents: EventProps[] = [decrementEvent, ...eventProps];
+			handleEvent(totalEvents);
+		}
+		else
+		{
+			const totalEvents: EventProps[] = [incrementEvent, ...eventProps];
+			handleEvent(totalEvents);
+		}
+    };
+
 
 	return (
 		<Surface style={{...style, ...styles.container}}>
@@ -18,15 +36,15 @@ export default function Incrementer({ initialValue = 0, style, handleEvent, labe
 				accessibilityLabel="Decrease count"
 				icon="minus"
 				mode="contained"
-				onPress={() => {setCount((currentCount) => currentCount - 1); handleEvent();}}
+				onPress={() =>handlePress("subtract")}
 			/>
-			<TextInput style={styles.count} label={label} mode="outlined" editable={false} value={String(count)}>
+			<TextInput style={styles.count} label={label} mode="outlined" editable={false} value={String(initialValue)}>
 			</TextInput>
 			<IconButton
 				accessibilityLabel="Increase count"
 				icon="plus"
 				mode="contained"
-				onPress={() => {setCount((currentCount) => currentCount + 1); handleEvent();}}
+				onPress={() => handlePress("add")}
 			/>
 		</Surface>
 	);

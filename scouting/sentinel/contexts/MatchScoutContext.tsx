@@ -112,8 +112,13 @@ export function MatchScoutProvider({children}: {children: ReactNode}){
     function incrementRobotStateField(field: string): void {
         //need to add check that the field is a number
         const currentFieldValue: number = currentMatchState.robotState[field as keyof typeof currentMatchState.robotState];
-        const currentRobotState = {...currentMatchState.robotState};
         setRobotState(oldRobotState => ({...oldRobotState, [field]: currentFieldValue +1}));
+    };
+
+    function decrementRobotStateField(field: string): void {
+        //need to add check that the field is a number
+        const currentFieldValue: number = currentMatchState.robotState[field as keyof typeof currentMatchState.robotState];
+        setRobotState(oldRobotState => ({...oldRobotState, [field]: currentFieldValue -1}));
     };
 
     function updateRadioButtonStatus(field: string): void {
@@ -136,8 +141,13 @@ export function MatchScoutProvider({children}: {children: ReactNode}){
                 case "IncrementField":
                     incrementRobotStateField(event.field);
                     break;
+                case "DecrementField":
+                    decrementRobotStateField(event.field);
+                    break;
                 case "UpdateField":
                     updateStateField(event.field, event.newValue ?? "");
+                    break;
+                case "LogEvent":
                     break;
                 case "StartMatch":
                     updateStateField('actionType', 'start');
@@ -152,7 +162,7 @@ export function MatchScoutProvider({children}: {children: ReactNode}){
                     break;
                 
             }
-            if (event.logCurrentRobotState == true ) {logEvent();};
+            if (event.logCurrentRobotState == true ) {logEvent(); console.log(eventLog)};
         })
     };
 
@@ -174,9 +184,8 @@ export function MatchScoutProvider({children}: {children: ReactNode}){
         }
         else {
             eventToLog.timestamp = timer.getTimeSeconds();
-            setEventLog([...eventLog, eventToLog]);
+            setEventLog((currentLog) => [...currentLog, eventToLog]);
         }
-        console.log(eventLog);
     }
     
     
