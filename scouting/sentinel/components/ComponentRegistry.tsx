@@ -1,9 +1,10 @@
 import React from 'react';
-import { Button, Card, RadioButton, Surface, Text, TextInput } from 'react-native-paper';
+import { Button, Card, RadioButton, Surface, Text } from 'react-native-paper';
 import { MatchScout } from '../contexts/MatchScoutContext';
 import { EventProps } from '../types/CommonTypes';
 import { ItemSchema } from '../types/ComponentTypes';
 import DropDown from './DropDown';
+import DynamicTextInput from './DynamicTextInput';
 import HeatMap from './HeatMap';
 import Incrementer from './Incrementer';
 
@@ -33,35 +34,36 @@ export const card = ({style, children}: {style?: {}, children: React.ReactNode})
 export const textInput = ({
     style, 
     label, 
-    field, 
-    children, 
+    field,  
     context, 
     isMatchInfo, 
     matchDetails, 
     value,
     editable,
-    onChangeText
+    onChange,
+    multiline
     }: {
         style?: {},
         label?: string, 
         field: string, 
-        children: string, 
         context: MatchScout, 
         isMatchInfo?: string, 
         matchDetails: {},   
         value?: string,
         editable?: string,
-        onChangeText?: EventProps[]
+        onChange?: EventProps[],
+        multiline: string
     }) => (
-    <TextInput
-        mode="outlined"
-        style = {{...style}}
-        label={label}
-        value={ value == null ? isMatchInfo == 'true' ? (String(matchDetails[field as keyof typeof matchDetails])) : (String(context.robotState[field as keyof typeof context.robotState])) : value}
-        editable = {editable == 'true'}
-        onChangeText={() => { if(onChangeText) context.handleEvent(onChangeText); }}
-    >
-    </TextInput>
+        <DynamicTextInput 
+            style={style}
+            label={label}
+            value={value == null ? isMatchInfo == 'true' ? (String(matchDetails[field as keyof typeof matchDetails])): (String(context.robotState[field as keyof typeof context.robotState])) : value}
+            editable={editable == 'true'}
+            onChangeText={context.handleEvent}
+            eventProps={onChange ? onChange : []}
+            multiline={multiline == 'true'}
+            field={field}
+        />
 );
 
 export const radioButton = ({style, field, onPress, context }: {style?: {}, field: string, onPress: EventProps[], context: MatchScout}) => (
@@ -98,12 +100,14 @@ export const dropdown = ({style, defaultSelection, context, items, description}:
     />
 );
 
-export const incrementer = ({style, initialValue, context, onPress, label}: {style?: {}, initialValue?: number, context: MatchScout, onPress: EventProps[], label?: string}) => (
+export const incrementer = ({style, context, onPress, label, field}: {style?: {}, context: MatchScout, onPress: EventProps[], label?: string, field: string}) => (
     <Incrementer
         style={{...style}}
-        initialValue={initialValue}
-        handleEvent={() => context.handleEvent(onPress)}
+        initialValue={context.robotState[field as keyof typeof context.robotState]}
+        handleEvent={context.handleEvent}
         label={label}
+        eventProps={onPress}
+        field= {field}
     />
 );
 
