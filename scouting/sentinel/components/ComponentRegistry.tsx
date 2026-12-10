@@ -3,6 +3,7 @@ import { Button, Card, RadioButton, Surface, Text } from 'react-native-paper';
 import { MatchScout } from '../contexts/MatchScoutContext';
 import { EventProps } from '../types/CommonTypes';
 import { ItemSchema } from '../types/ComponentTypes';
+import CheckboxGroup from './CheckboxGroup';
 import DropDown from './DropDown';
 import DynamicTextInput from './DynamicTextInput';
 import HeatMap from './HeatMap';
@@ -121,6 +122,34 @@ export const heatmap = ({style, imageSource, onPress, context, xField, yField}: 
     />
 );
 
+export const checkboxGroup = ({
+    style, 
+    options, 
+    stateValue, 
+    field, 
+    onPress,
+    context,
+    listStyle
+    }: {
+        style?: {}, 
+        options: {label: string, value: string}[], 
+        stateValue: string[], 
+        field: string, 
+        onPress: EventProps[],
+        context: MatchScout,
+        listStyle?: {}
+    }) => (
+    <CheckboxGroup
+        style={{...style}}
+        options={options}
+        stateValue={context.robotState[field as keyof typeof context.robotState]}
+        onValueChange={context.handleEvent}
+        field={field}
+        eventProps={onPress}
+        listStyle={listStyle}
+    />
+);
+
 export const ComponentMap: Record<string, React.ComponentType<any>> = {
   button,
   text,
@@ -131,5 +160,6 @@ export const ComponentMap: Record<string, React.ComponentType<any>> = {
   textInput,
   dropdown, 
   incrementer,
-  heatmap
+  heatmap,
+  checkboxGroup
 };

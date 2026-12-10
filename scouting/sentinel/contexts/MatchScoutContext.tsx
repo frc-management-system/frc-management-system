@@ -127,7 +127,7 @@ export function MatchScoutProvider({children}: {children: ReactNode}){
         setRobotState(oldRobotState => ({...oldRobotState, [field]: currentRadioState == "unchecked" ? "checked" : "unchecked"}));
     };
 
-    function updateStateField(field: string, newValue: string | number | boolean): void {
+    function updateStateField(field: string, newValue: string | number | boolean | string[]): void {
         const currentFieldState: string = currentMatchState.robotState[field as keyof typeof currentMatchState.robotState];
         setRobotState(oldRobotState => ({...oldRobotState, [field]: newValue}))
     }

@@ -141,6 +141,19 @@
                                                         }
                                                     ]
                                                 }
+                                            },
+                                            {
+                                                "type": "checkboxGroup",
+                                                "field": "scoreLocations",
+                                                "props": {
+                                                    "style": {"height": 50},
+                                                    "options": [
+                                                        {"label": "Item 1", "value": "item1"},
+                                                        {"label": "Item 2", "value": "item2"},
+                                                        {"label": "Item 3", "value": "item3"}
+                                                    ],
+                                                    "onPress":[]
+                                                }
                                             }
                                         ]
                                     }
@@ -207,7 +220,8 @@
         "hasAlgae": false,
         "listTest": "item1",
         "X": 0,
-        "Y": 0
+        "Y": 0,
+        "scoreLocations": []
     },
     "logFields":
     [
@@ -220,6 +234,7 @@
         "clearAlgae",
         "defenseRating",
         "X",
-        "Y"
+        "Y",
+        "scoreLocations"
     ]
 }
