@@ -35,5 +35,5 @@ export type EventProps = {
     eventType: string,
     field: string,
     logCurrentRobotState: boolean,
-    newValue?: string | number | boolean
+    newValue?: string | number | boolean | string[]
 };
