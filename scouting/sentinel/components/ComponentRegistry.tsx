@@ -67,12 +67,12 @@ export const textInput = ({
         />
 );
 
-export const radioButton = ({style, field, onPress, context }: {style?: {}, field: string, onPress: EventProps[], context: MatchScout}) => (
+export const radioButton = ({style, field, onPress, context }: {style?: {}, field: string, onPress?: EventProps[], context: MatchScout}) => (
     <RadioButton.Item
         style={style}
         label={field}
         value={field}  
-        onPress={() => context.handleEvent(onPress)} 
+        onPress={() => context.handleEvent(onPress ?? [])} 
         status={context.robotState[field as keyof typeof context.robotState]} 
     />
 );
@@ -150,6 +150,39 @@ export const checkboxGroup = ({
     />
 );
 
+export const radioButtonGroup = ({
+    style,
+    field,
+    onPress,
+    context,
+    items,
+    title
+    }: {
+        style?: {},
+        field: string,
+        onPress: EventProps[],
+        context: MatchScout,
+        items: {title: string, value: string}[],
+        title?: string
+    }) => (
+        <Surface style={{...style}}>
+            <Text>{title}</Text>
+            <RadioButton.Group 
+                onValueChange={(newValue) => context.handleEvent([{eventType: "UpdateField", field: field, newValue: newValue, logCurrentRobotState: false}, ...onPress])} 
+                value={context.robotState[field as keyof typeof context.robotState]}>
+                {items.map((item) => (
+                    <Surface>
+                        <Text>{item.title}</Text>
+                        <RadioButton
+                            key={item.value}
+                            value={item.value}
+                        />
+                    </Surface>
+                ))}
+            </RadioButton.Group>
+        </Surface>
+    );
+
 export const ComponentMap: Record<string, React.ComponentType<any>> = {
   button,
   text,
@@ -161,5 +194,6 @@ export const ComponentMap: Record<string, React.ComponentType<any>> = {
   dropdown, 
   incrementer,
   heatmap,
-  checkboxGroup
+  checkboxGroup,
+  radioButtonGroup
 };

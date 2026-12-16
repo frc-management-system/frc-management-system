@@ -154,6 +154,19 @@
                                                     ],
                                                     "onPress":[]
                                                 }
+                                            },
+                                            {
+                                                "type": "radioButtonGroup",
+                                                "field": "driveTrain",
+                                                "props": {
+                                                    "title": "Select Drive Train",
+                                                    "items": [
+                                                        {"title": "Swerve", "value": "swerve"},
+                                                        {"title": "Tank", "value": "tank"},
+                                                        {"title": "Mecanum", "value": "mecanum"}
+                                                    ],
+                                                    "onPress":[]
+                                                }
                                             }
                                         ]
                                     }
@@ -221,7 +234,8 @@
         "listTest": "item1",
         "X": 0,
         "Y": 0,
-        "scoreLocations": []
+        "scoreLocations": [],
+        "driveTrain": "swerve"
     },
     "logFields":
     [
@@ -235,6 +249,7 @@
         "defenseRating",
         "X",
         "Y",
-        "scoreLocations"
+        "scoreLocations",
+        "driveTrain"
     ]
 }
