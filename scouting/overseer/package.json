@@ -1,0 +1,52 @@
+{
+  "name": "overseer",
+  "productName": "overseer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "My Electron application description",
+  "keywords": [],
+  "license": "MIT",
+  "author": {
+    "name": "Marjie Hensz",
+    "email": "marjie.hensz@gmail.com"
+  },
+  "main": ".vite/build/main.cjs",
+  "scripts": {
+    "start": "electron-forge start",
+    "package": "electron-forge package",
+    "make": "electron-forge make",
+    "publish": "electron-forge publish",
+    "lint": "echo \"No linting configured\""
+  },
+  "devDependencies": {
+    "@electron-forge/cli": "^8.1.1",
+    "@electron-forge/maker-deb": "^8.1.1",
+    "@electron-forge/maker-rpm": "^8.1.1",
+    "@electron-forge/maker-squirrel": "^8.1.1",
+    "@electron-forge/maker-zip": "^8.1.1",
+    "@electron-forge/plugin-auto-unpack-natives": "^8.1.1",
+    "@electron-forge/plugin-fuses": "^8.1.1",
+    "@electron-forge/plugin-vite": "^8.1.1",
+    "@electron/fuses": "^2.1.3",
+    "@types/electron-squirrel-startup": "^1.0.2",
+    "@types/react-dom": "^19.3.0",
+    "electron": "45.8.0",
+    "oxfmt": "^0.71.0",
+    "oxlint": "^1.98.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.4"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1192.0",
+    "@mui/icons-material": "^9.6.0",
+    "@mui/material": "^9.6.0",
+    "@pigment-css/react": "^0.0.31",
+    "@yudiel/react-qr-scanner": "^2.6.0",
+    "adm-zip": "^0.6.1",
+    "electron-is-dev": "^3.0.1",
+    "electron-squirrel-startup": "^1.0.1",
+    "react-dom": "^19.3.1",
+    "react-qr-code": "^2.2.0",
+    "react-router": "^8.5.5"
+  }
+}
