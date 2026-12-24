@@ -32,7 +32,7 @@ export default function CheckboxGroup({
         ? stateValue.filter((checkedValue) => checkedValue !== optionValue)
         : [...stateValue, optionValue];
 
-        const boxChangeEvent: EventProps = {eventType: "UpdateField", field: field, newValue: nextValues, logCurrentRobotState: false}
+        const boxChangeEvent: EventProps = {eventType: "UpdateField", field: field, newValue: nextValues.join('|'), logCurrentRobotState: false}
         const totalEvents: EventProps[] = [boxChangeEvent, ...eventProps];
 		onValueChange?.(totalEvents);
 	};

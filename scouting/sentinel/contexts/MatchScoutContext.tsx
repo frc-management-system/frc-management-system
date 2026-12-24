@@ -168,16 +168,8 @@ export function MatchScoutProvider({children}: {children: ReactNode}){
 
     function logEvent(): void {
         const fieldsToLog = getLogFields('match');
-        const baseEventToLog = {
-            alliance: matchInfo.alliance,
-            alliancePosition: matchInfo.alliancePosition,
-            matchNumber: matchInfo.currentMatch?.matchNum,
-            teamNumber: matchInfo.currentMatch?.teamNum,
-            scouter: matchInfo.currentMatch?.scouter,
-            timestamp: 0
-        };
         const robotStateToLog = Object.fromEntries(Object.entries(robotState).filter(([key,value]) => fieldsToLog.includes(key)));
-        const eventToLog = {...baseEventToLog, ...robotStateToLog};
+        const eventToLog = {...robotStateToLog, timestamp:0};
         if (eventLog.length == 0){
             timer.start();
             setEventLog([...eventLog, eventToLog]);

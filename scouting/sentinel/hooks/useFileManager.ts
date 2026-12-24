@@ -50,7 +50,16 @@ export const useFileManager: () => TFileManager = (): TFileManager => {
     const unzippedLogsPath = new Directory(matchScoutLogsEvent, "unzipped");
     const zippedLogsPath = new Directory(matchScoutLogsEvent, "zipped");
     const fileName: string = `${context.matchInfo.alliance}-${context.matchInfo.alliancePosition}-match-${context.matchInfo.currentMatch?.matchNum}`;
-    const logString: string = JSON.stringify(context.eventLog);
+
+    const matchDataToLog = {
+      alliance: context.matchInfo.alliance,
+      alliancePos: context.matchInfo.alliancePosition,
+      matchNum: context.matchInfo.currentMatch?.matchNum,
+      teamNum: context.matchInfo.currentMatch?.teamNum,
+      scouter: context.matchInfo.currentMatch?.scouter,
+      events: context.eventLog,
+    };
+    const logString: string = JSON.stringify(matchDataToLog);
     
     if (!unzippedLogsPath.exists) {unzippedLogsPath.create({intermediates: true})};
     if (!zippedLogsPath.exists) {zippedLogsPath.create({intermediates: true})};
