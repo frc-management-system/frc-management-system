@@ -34,7 +34,7 @@
                                             "style": {"flex": 1, "margin": 20},
                                             "onPress": [{"eventType": "IncrementField", "field":"clearAlgae", "logCurrentRobotState": true }]
                                         },
-                                        "children": "Button Name"
+                                        "children": "Test for DEV"
                                     },
                                     {
                                         "type": "textInput",
@@ -221,7 +221,7 @@
         "listTest": "item1",
         "X": 0,
         "Y": 0,
-        "scoreLocations": []
+        "scoreLocations": ""
     },
     "logFields":
     [

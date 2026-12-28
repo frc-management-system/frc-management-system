@@ -1,7 +1,7 @@
 import { app, dialog, ipcMain, IpcMainInvokeEvent, SaveDialogReturnValue } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
-import { TLog, TTabletAssignment } from './types/CommonTypes';
+import { TConfigInfo, TLog, TTabletAssignment } from './types/CommonTypes';
 //import { yearConfig } from '../../../common/helpers';
 import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import AdmZip, { IZipEntry } from 'adm-zip';
@@ -242,6 +242,36 @@ export function management() {
     );
 
     return JSON.stringify(zippedAssignments);
+  });
+
+  ipcMain.handle(EApi.openConfigFiles, async (): Promise<TConfigInfo | null> => {
+    const openInfo = await dialog.showOpenDialog({
+      title: 'Open Config Files',
+      defaultPath: app.getPath('documents'),
+      properties: ['openFile', 'multiSelections'],
+      filters: [{ name: 'json', extensions: ['json'] }],
+    });
+
+    if (openInfo.canceled || openInfo.filePaths.length === 0) {
+      return null;
+    }
+
+    const zippedConfigFiles: string[] = openInfo.filePaths.map((filePath: string): string => {
+      const fileString: string = fs.readFileSync(filePath, { encoding: 'utf-8' });
+      const zip = new AdmZip();
+      const buffer: Buffer = Buffer.from(JSON.stringify(fileString), 'utf-8');
+      zip.addFile(path.basename(filePath), buffer);
+
+      zip.writeZip(path.resolve(__dirname, 'test'));
+      return zip.toBuffer().toString('base64');
+    });
+
+    const configNames: string[] = openInfo.filePaths.map(filePath => path.basename(filePath));
+    const configInfo: TConfigInfo = {
+      fileNames: configNames,
+      fileContents: JSON.stringify(zippedConfigFiles),
+    };
+    return configInfo;
   });
 
   ipcMain.handle(

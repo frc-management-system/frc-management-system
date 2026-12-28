@@ -2,7 +2,8 @@ import * as DocumentPicker from 'expo-document-picker';
 import { Directory, File, Paths } from 'expo-file-system';
 import { unzip, zip } from 'react-native-zip-archive';
 import { MatchScout } from '../contexts/MatchScoutContext';
-import { TFileManager, TLogStructure } from '../types/CommonTypes';
+import { TFileManager, TFileRow, TLogStructure } from '../types/CommonTypes';
+import { ComponentSchema } from '../types/ComponentTypes';
 
 export const useFileManager: () => TFileManager = (): TFileManager => {
 
@@ -13,6 +14,12 @@ export const useFileManager: () => TFileManager = (): TFileManager => {
   const matchScoutFilePath = new Directory(Paths.document, "matchScoutAssignment");
 
   const assetPath = new Directory(Paths.document, "assets");
+  const settingsPath = new Directory(Paths.document, "settings");
+  const screensPath = new Directory(settingsPath, 'screens');
+
+  const matchFile = new File(screensPath,'matchscout.json');
+  const qualFile = new File(screensPath, 'qualitativescout.json');
+  const pitFile = new File(screensPath, 'pitscout.json');
   
 
   const manuallyAddAssetFile:TFileManager['manuallyAddAssetFile'] = async (): Promise<void> => {
@@ -22,8 +29,38 @@ export const useFileManager: () => TFileManager = (): TFileManager => {
       const file= new File(result.assets[0].uri);
       const assetFile = new File(assetPath, name);
       file.copy(assetFile, {overwrite:true});
-      console.log("file created at: ", assetFile.uri);
     }
+  };
+
+  const addScannedInSettingsFile: TFileManager['addScannedInSettingsFile'] = async (folderName: string, fileString: string): Promise<string> => {
+    const folderPath = new Directory(settingsPath, folderName);
+    if(!folderPath.exists) {folderPath.create({intermediates: true})};
+
+    const tempZipFile = new File(tempPath,"ts.zip");
+    if (!tempZipFile.exists) {tempZipFile.create()};
+    try {
+      tempZipFile.write(fileString, {encoding: 'base64'});
+    } catch (e) {
+      console.log('Unable to write file: ', e);
+      return "Unable to save file: " + e;
+    }
+
+    try {
+      await unzip(tempZipFile.uri, folderPath.uri, 'US-ASCII');
+    } catch (e) {
+      console.log('Unable to unzip file: ', e);
+      return "Unable to unzip file: " + e;
+    }
+
+    try {
+      tempZipFile.delete();
+    } catch (e) {
+      console.log('Deleting zip file failed: ', e);
+      return "Deleting zip file failed: " + e;
+    }
+
+    return "success";
+
   };
 
   const findAssetPath = (fileName: string): string => {
@@ -126,6 +163,29 @@ export const useFileManager: () => TFileManager = (): TFileManager => {
       return await unzipB64(assignmentB64, matchScoutFilePath.uri, 'assignment.txt');
   };
 
+  const getSettingsFileList: TFileManager['getSettingsFileList'] = async (): Promise<TFileRow[]> => {
+    const rows: TFileRow[] = [];
+
+    if(!settingsPath.exists) return rows;
+
+    const searchFolders = (directory: Directory, folder: string): void => {
+      for (const entry of directory.list()) {
+        if(entry instanceof Directory) {
+          const childFolder = folder ? `${folder}/${entry.name}` : entry.name;
+          searchFolders(entry, childFolder)
+        } else {
+          rows.push({
+            folder: folder,
+            fileName: entry.name,
+            dateModified: new Date(entry.lastModified ? entry.lastModified : 0)
+          });
+        }
+      }
+    };
+    searchFolders(settingsPath, '');
+    return rows;
+  };
+
   const getLogStructure: TFileManager['getLogStructure'] = async (scoutType: 'MatchScout' | 'QualitativeScout' | 'PitScout'): Promise<TLogStructure> => {
     const scoutLogRoot = getScoutRootPath(scoutType);
     const eventDirs: (Directory | File)[] = scoutLogRoot.list();
@@ -192,12 +252,177 @@ export const useFileManager: () => TFileManager = (): TFileManager => {
     return lastMatchNum;
   };
 
-  const getScoutRootPath= (scoutType: 'MatchScout' | 'QualitativeScout' | 'PitScout'): Directory => {
+  const getScoutRootPath = (scoutType: 'MatchScout' | 'QualitativeScout' | 'PitScout'): Directory => {
     switch (scoutType) {
       case 'MatchScout':
         return matchScoutLogsPath;  
       default:
         return matchScoutLogsPath;
+    }
+  };
+
+  const getJsonScreens: TFileManager['getJsonScreens'] = async (scoutType: string): Promise<string[]> => {
+      switch (scoutType)
+      {
+          case 'match':
+            if(matchFile.exists)
+            {
+              const matchJSON =  JSON.parse(await matchFile.text());
+              return Object.keys(matchJSON.screens);
+            } else {
+              return [];
+            }
+          case 'qualitative':
+            if(qualFile.exists) {
+              const qualJSON =  JSON.parse(await qualFile.text());
+              return Object.keys(qualJSON.screens);
+            } else {
+              return [];
+            }
+          case 'pit':
+            if(pitFile.exists) {
+              const pitJSON = JSON.parse(await pitFile.text());
+              return Object.keys(pitJSON.screens);
+            } else {
+              return [];
+            }
+          default:
+              return [];
+      }
+  };
+
+  const getScreenComponents: TFileManager['getScreenComponents'] = async (
+    scoutType: string, screenNumber: number
+  ) : Promise<ComponentSchema> => {
+    let screenComponents: ComponentSchema;
+    switch (scoutType)
+    {
+        case 'match':
+          if(matchFile.exists)
+          {
+            const matchScreenJSON = JSON.parse(await matchFile.text());
+            const matchScreenNames = Object.keys(matchScreenJSON.screens);
+            const name = matchScreenNames[screenNumber] as keyof typeof matchScreenJSON.screens;
+            screenComponents = matchScreenJSON.screens[name].components;
+            return screenComponents;
+          } else {
+            return screenComponents ={type: "none"};
+          }
+        case 'qualitative':
+          if(qualFile.exists) {
+            const qualScreenJSON = JSON.parse(await qualFile.text());
+            const qualScreenNames = Object.keys(qualScreenJSON.screens);
+            const qualName = qualScreenNames[screenNumber] as keyof typeof qualScreenJSON.screens;
+
+            screenComponents = qualScreenJSON.screens[qualName].components;
+            return screenComponents;
+          } else {
+            return screenComponents = {type: "none"};
+          }
+        case 'pit':
+          if(pitFile.exists) {
+            const pitScreenJSON = JSON.parse(await pitFile.text());
+            const pitScreenNames = Object.keys(pitScreenJSON.screens);
+            const pitName = pitScreenNames[screenNumber] as keyof typeof pitScreenJSON.screens;
+
+            screenComponents = pitScreenJSON.screens[pitName].components;
+            return screenComponents;
+          } else {
+            return screenComponents = {type: "none"};
+          }
+        default:
+            screenComponents = {type: "none"};
+            return screenComponents;
+    }   
+  };
+
+  const getNumberOfScreens: TFileManager['getNumberOfScreens'] = async (
+    scoutType: string
+  ): Promise<number> => {
+    switch(scoutType) {
+      case 'match':
+        if(matchFile.exists) {
+          const matchJSON = JSON.parse(await matchFile.text());
+          return matchJSON.screens.length;
+        } else {
+          return 1;
+        }
+      case 'qualitative':
+        if(qualFile.exists) {
+          const qualJSON = JSON.parse(await qualFile.text());
+          return qualJSON.screens.length;
+        } else {
+          return 1;
+        }
+      case 'pit':
+        if(pitFile.exists) {
+          const pitJSON = JSON.parse(await pitFile.text());
+          return pitJSON.screens.length;
+        } else {
+          return 1;
+        }
+      default:
+        return 1;
+    }
+  };
+
+  const getInitialRobotState: TFileManager['getInitialRobotState'] = async (
+    scoutType: string
+  ): Promise<{}> => {
+    switch(scoutType) {
+      case 'match':
+        if(matchFile.exists) {
+          const matchJSON = JSON.parse(await matchFile.text());
+          return matchJSON.robotState;
+        } else {
+          return {};
+        }
+      case 'qualitative':
+        if(qualFile.exists) {
+          const qualJSON = JSON.parse(await qualFile.text());
+          return qualJSON.robotState;
+        } else {
+          return {};
+        }
+      case 'pit':
+        if(pitFile.exists) {
+          const pitJSON = JSON.parse(await pitFile.text());
+          return pitJSON.robotState;
+        } else {
+          return {};
+        }
+      default:
+        return {};
+    }
+  };
+
+const getLogFields: TFileManager['getLogFields'] = async (
+    scoutType: string
+  ): Promise<{}> => {
+    switch(scoutType) {
+      case 'match':
+        if(matchFile.exists) {
+          const matchJSON = JSON.parse(await matchFile.text());
+          return matchJSON.logFields;
+        } else {
+          return {};
+        }
+      case 'qualitative':
+        if(qualFile.exists) {
+          const qualJSON = JSON.parse(await qualFile.text());
+          return qualJSON.logFields;
+        } else {
+          return {};
+        }
+      case 'pit':
+        if(pitFile.exists) {
+          const pitJSON = JSON.parse(await pitFile.text());
+          return pitJSON.logFields;
+        } else {
+          return {};
+        }
+      default:
+        return {};
     }
   };
 
@@ -212,6 +437,13 @@ export const useFileManager: () => TFileManager = (): TFileManager => {
     unzipAssignment,
     unzipB64,
     manuallyAddAssetFile,
-    findAssetPath
+    findAssetPath,
+    addScannedInSettingsFile,
+    getSettingsFileList,
+    getJsonScreens,
+    getScreenComponents,
+    getNumberOfScreens,
+    getInitialRobotState,
+    getLogFields
   };
 };

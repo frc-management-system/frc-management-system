@@ -9,7 +9,7 @@ export type CheckboxOption = {
 
 type CheckboxGroupProps = {
 	options: CheckboxOption[];
-	stateValue: string[];
+	stateValue: string;
 	onValueChange?: (events: EventProps[]) => void;
 	style?: {};
     field: string;
@@ -19,7 +19,7 @@ type CheckboxGroupProps = {
 
 export default function CheckboxGroup({
 	options,
-	stateValue,
+	stateValue = "",
 	onValueChange,
 	style,
     field,
@@ -28,10 +28,12 @@ export default function CheckboxGroup({
 }: CheckboxGroupProps): React.JSX.Element {
     
 	const toggleValue = (optionValue: string) => {
-        const nextValues = stateValue.includes(optionValue)
-        ? stateValue.filter((checkedValue) => checkedValue !== optionValue)
-        : [...stateValue, optionValue];
-
+        const splitValues = stateValue.split('|').filter((value) => value !== "");
+        const nextValues = splitValues.includes(optionValue)
+        ? splitValues.filter((checkedValue) => checkedValue !== optionValue)
+        : [...splitValues, optionValue];
+        console.log(nextValues);
+        console.log(nextValues.join('|'));
         const boxChangeEvent: EventProps = {eventType: "UpdateField", field: field, newValue: nextValues.join('|'), logCurrentRobotState: false}
         const totalEvents: EventProps[] = [boxChangeEvent, ...eventProps];
 		onValueChange?.(totalEvents);
@@ -45,7 +47,7 @@ export default function CheckboxGroup({
                     <Checkbox.Item
                         key={option.value}
                         label={option.label}
-                        status={stateValue.includes(option.value) ? 'checked' : 'unchecked'}
+                        status={stateValue.split('|').includes(option.value) ? 'checked' : 'unchecked'}
                         onPress={() => toggleValue(option.value)}
                     />
                 ))}

@@ -1,4 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { Surface, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DynamicRenderer } from '../../../components/DynamicRenderer';
@@ -16,9 +17,22 @@ export default function CustomScreen(): React.JSX.Element {
     const { currentMatchState } = useMatchInfo();
     const fileManager = useFileManager();
     const { matchpage } = useLocalSearchParams();
+    const [screenComponents, setScreenComponents] = useState<ComponentSchema>({type: "none"})
 
 
-    const screenComponents: ComponentSchema = getScreenComponent('match', Number(matchpage));
+    //const screenComponents =  fileManager.getScreenComponents('match', Number(matchpage));
+
+    useEffect(() => {
+        if(__DEV__)
+        {
+            setScreenComponents(getScreenComponent('match',Number(matchpage)));
+        } else {
+            fileManager
+                .getScreenComponents('match', Number(matchpage))
+                .then(setScreenComponents)
+                .catch(console.error);
+        }
+    }, [matchpage]);
 
     function onSubmitClick(events:EventProps[]): void {
         currentMatchState.handleEvent(events);

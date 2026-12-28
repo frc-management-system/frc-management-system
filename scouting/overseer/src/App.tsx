@@ -4,6 +4,7 @@ import React from 'react';
 import { createHashRouter, RouterProvider } from 'react-router';
 import { AppDashboard } from './pages/AppDashboard';
 import { Capturer } from './pages/Capturer';
+import { ConfigUpload } from './pages/ConfigUpload';
 import { Distributor } from './pages/Distributor';
 import { ErrorPage } from './pages/ErrorPage';
 import { Management } from './pages/Management';
@@ -29,6 +30,10 @@ const router = createHashRouter([
       {
         path: 'capturer',
         element: <Capturer />,
+      },
+      {
+        path: 'configupload',
+        element: <ConfigUpload />,
       },
     ],
   },

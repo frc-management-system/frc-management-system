@@ -150,6 +150,8 @@ export const checkboxGroup = ({
     />
 );
 
+export const none = () => (<Surface><Text> </Text></Surface>)
+
 export const ComponentMap: Record<string, React.ComponentType<any>> = {
   button,
   text,
@@ -161,5 +163,6 @@ export const ComponentMap: Record<string, React.ComponentType<any>> = {
   dropdown, 
   incrementer,
   heatmap,
-  checkboxGroup
+  checkboxGroup,
+  none
 };
