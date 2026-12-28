@@ -25,3 +25,8 @@ export type TLog = {
   events: Object[];
   scouter: string;
 } & TAssignmentBase;
+
+export type TConfigInfo = {
+  fileNames: string[];
+  fileContents: string;
+}

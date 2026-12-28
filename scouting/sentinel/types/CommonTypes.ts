@@ -1,4 +1,5 @@
 import { MatchScout } from "../contexts/MatchScoutContext";
+import { ComponentSchema } from "./ComponentTypes";
 
 export type TLogStructure = {
   [event: string]: {
@@ -29,6 +30,13 @@ export type TFileManager = {
   getLastMatchNumber: (eventName: string, scoutType: 'MatchScout' | 'QualitativeScout' | 'PitScout') => Promise<number>;
   unzipAssignment: (assignmentB64: string) => Promise<string>;
   unzipB64: (inputB64: string, outFilePath: string, fileName: string) => Promise<string>;
+  addScannedInSettingsFile: (folderName: string, fileString: string) => Promise<string>;
+  getSettingsFileList: () => Promise<TFileRow[]>;
+  getJsonScreens: (scoutType: string) => Promise<string[]>;
+  getScreenComponents: (scoutType: string, screenNumber: number) => Promise<ComponentSchema>;
+  getNumberOfScreens: (scoutType: string) => Promise<number>;
+  getInitialRobotState: (scoutType: string) => Promise<{}>;
+  getLogFields: (scoutType: string) => Promise<{}>;
 };
 
 export type EventProps = {
@@ -37,3 +45,9 @@ export type EventProps = {
     logCurrentRobotState: boolean,
     newValue?: string | number | boolean | string[]
 };
+
+export type TFileRow = {
+    folder: string,
+    fileName: string,
+    dateModified: Date
+}

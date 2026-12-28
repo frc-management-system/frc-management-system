@@ -11,4 +11,5 @@ export enum EApi {
   saveSettings = 'saveSettings',
   getSettings = 'getSettings',
   uploadToS3 = 'uploadToS3',
+  openConfigFiles = 'openConfigFiles',
 }

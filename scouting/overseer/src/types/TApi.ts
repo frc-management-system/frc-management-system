@@ -1,3 +1,4 @@
+import { TConfigInfo } from './CommonTypes';
 import { TSettings } from './TSettings';
 
 export type TApi = {
@@ -13,4 +14,5 @@ export type TApi = {
   saveSettings: (input: { settings: TSettings }) => Promise<void>;
   getSettings: () => Promise<TSettings>;
   uploadToS3: () => Promise<{ message: string; success: boolean }>;
+  openConfigFiles: () => Promise<TConfigInfo | null>;
 };

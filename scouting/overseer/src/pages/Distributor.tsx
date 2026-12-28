@@ -198,6 +198,9 @@ export function Distributor(): ReactElement {
               <Button variant="contained" component={Link} to="/management/capturer">
                 Capturer
               </Button>
+              <Button variant="contained" component={Link} to="/management/configupload">
+                Upload Config Files
+              </Button>
             </>
           )}
         </Stack>
